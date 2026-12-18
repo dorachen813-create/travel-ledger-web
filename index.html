@@ -1,0 +1,1420 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>旅遊記帳、分帳與行程</title>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --border: #d9e2ec;
+      --danger: #b91c1c;
+      --tag-bg: #e6fffa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 780px) {
+      .grid-2 {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    button {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    button:hover { background: var(--primary-hover); }
+
+    button.secondary {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    button.secondary:hover { background: #f8fafc; }
+
+    button.danger {
+      background: #fff;
+      color: var(--danger);
+      border-color: #fecaca;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+    }
+
+    .sub-box {
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      margin-bottom: 12px;
+    }
+
+    .sub-box-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .draft-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .draft-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 6px 0 12px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--tag-bg);
+      font-size: 0.88rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip input {
+      width: auto;
+      margin: 0;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eef2f6;
+      font-size: 0.78rem;
+      color: var(--text);
+    }
+
+    .settlement-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+    }
+
+    .day-group {
+      margin-bottom: 18px;
+    }
+
+    .day-title {
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 6px 10px;
+      background: #f0fdfa;
+      border-left: 4px solid var(--primary);
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .itin-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+
+    .itin-item.done {
+      opacity: 0.6;
+      background: #f8fafc;
+    }
+
+    .itin-item.done .itin-title {
+      text-decoration: line-through;
+    }
+
+    .itin-time {
+      min-width: 106px;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .itin-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .itin-meta {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 2px;
+      white-space: pre-wrap;
+    }
+
+    .map-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .map-link {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .map-link:hover {
+      background: #e6fffa;
+    }
+
+    .att-section {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .att-images {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .att-thumb-wrap {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+
+    .att-thumb {
+      display: block;
+      width: 112px;
+      height: 78px;
+      object-fit: cover;
+      cursor: pointer;
+    }
+
+    .att-files {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.82rem;
+      text-decoration: none;
+    }
+
+    .file-chip:hover {
+      background: #eef2f6;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+    }
+
+    .lightbox.hidden { display: none; }
+
+    .lightbox-inner {
+      max-width: 92vw;
+      max-height: 90vh;
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .lightbox-inner img {
+      max-width: 100%;
+      max-height: 75vh;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 18px 8px;
+      font-size: 0.92rem;
+    }
+
+    .pos { color: #0f766e; font-weight: 600; }
+    .neg { color: #b91c1c; font-weight: 600; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>旅遊記帳、分帳與行程</h1>
+        <p class="subtitle">資料自動保存在本機瀏覽器（localStorage），支援匯出 JSON 備份。</p>
+      </div>
+      <div class="actions">
+        <button class="secondary" type="button" id="exportBtn">匯出 JSON</button>
+        <label class="secondary" style="padding: 8px 12px; border-radius: 8px; cursor: pointer; margin: 0;">
+          匯入 JSON
+          <input type="file" id="importInput" accept="application/json" style="display: none;" />
+        </label>
+        <button class="danger" type="button" id="resetAllBtn">清空資料</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="功能切換">
+      <button type="button" class="tab-btn active" data-tab="ledger">記帳與分帳</button>
+      <button type="button" class="tab-btn" data-tab="itinerary">旅遊行程</button>
+    </nav>
+
+    <!-- 分頁 1：記帳與分帳 -->
+    <div id="tab-ledger">
+      <section class="stats">
+        <div class="stat">
+          <div class="stat-label">總支出</div>
+          <div class="stat-value" id="totalSpend">$0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">筆數</div>
+          <div class="stat-value" id="expenseCount">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">同行人數</div>
+          <div class="stat-value" id="memberCount">0</div>
+        </div>
+      </section>
+
+      <div class="grid grid-2">
+        <section class="card">
+          <h2>新增消費</h2>
+          <form id="expenseForm">
+            <div class="row">
+              <div>
+                <label for="title">項目名稱</label>
+                <input id="title" required placeholder="例如：拉麵、高鐵票" />
+              </div>
+              <div>
+                <label for="amount">金額</label>
+                <input id="amount" type="number" min="0.01" step="0.01" required placeholder="0" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="payer">誰先付錢</label>
+                <select id="payer"></select>
+              </div>
+              <div>
+                <label for="date">日期</label>
+                <input id="date" type="date" required />
+              </div>
+            </div>
+
+            <div style="margin-bottom: 10px;">
+              <label>分攤對象（勾選參與這筆消費的人）</label>
+              <div class="chips" id="splitChips"></div>
+            </div>
+
+            <button type="submit">加入消費</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>旅伴名單</h2>
+          <form id="memberForm" class="row" style="grid-template-columns: 1fr auto; margin-bottom: 10px;">
+            <input id="memberName" placeholder="輸入旅伴姓名，例如：小明" />
+            <button type="submit">新增</button>
+          </form>
+          <div id="memberList" class="chips"></div>
+
+          <h2 style="margin-top: 16px;">結算建議</h2>
+          <div id="settlements"></div>
+
+          <h2 style="margin-top: 14px;">每人淨額（正數應收、負數應付）</h2>
+          <div id="balances"></div>
+        </section>
+      </div>
+
+      <section class="card" style="margin-top: 16px;">
+        <h2>消費明細</h2>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>項目</th>
+                <th>付款人</th>
+                <th>分攤對象</th>
+                <th>金額</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="expenseTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- 分頁 2：旅遊行程 -->
+    <div id="tab-itinerary" class="hidden">
+      <section class="stats">
+        <div class="stat">
+          <div class="stat-label">行程總數</div>
+          <div class="stat-value" id="itinTotal">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">已完成</div>
+          <div class="stat-value" id="itinDone">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">排程天數</div>
+          <div class="stat-value" id="itinDays">0</div>
+        </div>
+      </section>
+
+      <div class="grid grid-2">
+        <section class="card">
+          <h2>新增行程</h2>
+          <form id="itinForm">
+            <div class="row">
+              <div>
+                <label for="itinDate">日期</label>
+                <input id="itinDate" type="date" required />
+              </div>
+              <div>
+                <label for="itinStartTime">開始時間（24 小時制）</label>
+                <input id="itinStartTime" type="time" lang="en-GB" step="60" value="09:00" />
+              </div>
+              <div>
+                <label for="itinEndTime">結束時間（可留空）</label>
+                <input id="itinEndTime" type="time" lang="en-GB" step="60" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="itinTitle">行程名稱</label>
+                <input id="itinTitle" required placeholder="例如：搭乘電車前往京都" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="itinOrigin">起點（可留空）</label>
+                <input id="itinOrigin" placeholder="例如：大阪站" />
+              </div>
+              <div>
+                <label for="itinDestination">目的地（可留空）</label>
+                <input id="itinDestination" placeholder="例如：京都站" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="itinOriginUrl">起點 Google 地圖網址（可留空）</label>
+                <input id="itinOriginUrl" type="url" placeholder="https://maps.app.goo.gl/..." />
+              </div>
+              <div>
+                <label for="itinDestUrl">目的地 Google 地圖網址（可留空）</label>
+                <input id="itinDestUrl" type="url" placeholder="https://maps.app.goo.gl/..." />
+              </div>
+            </div>
+
+            <div style="margin-bottom: 10px;">
+              <label for="itinNote">備註（車次、月台、訂位代號等）</label>
+              <textarea id="itinNote" placeholder="例如：JR 新快速 3 號月台，注意末班車時間"></textarea>
+            </div>
+
+            <div class="sub-box">
+              <div class="sub-box-title">備註超連結（時刻表、官網、訂位頁）</div>
+              <div class="row" style="margin-bottom: 6px;">
+                <div>
+                  <label for="noteLinkLabel">連結名稱</label>
+                  <input id="noteLinkLabel" placeholder="例如：JR 時刻表" />
+                </div>
+                <div>
+                  <label for="noteLinkUrl">網址</label>
+                  <input id="noteLinkUrl" type="url" placeholder="https://..." />
+                </div>
+              </div>
+              <button type="button" class="secondary" id="addNoteLinkBtn">加入超連結</button>
+              <div class="draft-list" id="draftLinksList"></div>
+            </div>
+
+            <div class="sub-box">
+              <div class="sub-box-title">圖片與檔案附件（自動壓縮圖片，建議控制大小）</div>
+              <div class="row" style="margin-bottom: 6px;">
+                <div>
+                  <label for="noteImageInput">路線圖／月台截圖（可多選）</label>
+                  <input id="noteImageInput" type="file" accept="image/*" multiple />
+                </div>
+                <div>
+                  <label for="noteFileInput">PDF／票券檔案（可多選）</label>
+                  <input id="noteFileInput" type="file" multiple />
+                </div>
+              </div>
+              <div class="draft-list" id="draftAttachmentsList"></div>
+            </div>
+
+            <button type="submit">加入行程</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>依日期篩選</h2>
+          <label for="itinFilterDate">選擇日期查看</label>
+          <select id="itinFilterDate" style="margin-bottom: 10px;">
+            <option value="">全部日期</option>
+          </select>
+          <p class="subtitle" style="margin: 0;">
+            時間支援 24 小時制區間；備註可附帶多個超連結、截圖與檔案。因資料存在本機 <code>localStorage</code>，建議放太多照片前先留意容量。
+          </p>
+        </section>
+      </div>
+
+      <section class="card" style="margin-top: 16px;">
+        <h2>行程表</h2>
+        <div id="itineraryList"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 圖片放大檢視 -->
+  <div class="lightbox hidden" id="lightbox" onclick="closeLightbox(event)">
+    <div class="lightbox-inner" onclick="event.stopPropagation()">
+      <img id="lightboxImg" alt="附件預覽" />
+      <div id="lightboxCaption" class="subtitle" style="margin-bottom: 8px;"></div>
+      <button type="button" class="secondary" onclick="closeLightbox()">關閉</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'travel_ledger_v1';
+    const MAX_RAW_FILE_BYTES = 800 * 1024; // 一般檔案上限 800KB
+
+    const defaultState = {
+      members: ['我', '旅伴 A'],
+      expenses: [],
+      itinerary: []
+    };
+
+    let state = loadState();
+    let activeTab = 'ledger';
+    let draftLinks = [];
+    let draftImages = [];
+    let draftFiles = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          members: Array.isArray(parsed.members) && parsed.members.length ? parsed.members : ['我'],
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+          itinerary: Array.isArray(parsed.itinerary) ? parsed.itinerary : []
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
+      } catch {
+        alert('儲存失敗：瀏覽器 localStorage 容量已滿。請刪除部分圖片或檔案，或改用匯出 JSON 備份。');
+        return false;
+      }
+    }
+
+    function fmt(num) {
+      return Number(num).toLocaleString('zh-Hant-TW', {
+        minimumFractionDigits: Number.isInteger(num) ? 0 : 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const units = ['B', 'KB', 'MB'];
+      let i = 0;
+      let val = bytes;
+      while (val >= 1024 && i < units.length - 1) {
+        val /= 1024;
+        i++;
+      }
+      return `${val.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+    }
+
+    function format24Hour(rawTime) {
+      const trimmed = String(rawTime || '').trim();
+      if (!trimmed) return '';
+
+      const match24 = trimmed.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+      if (match24) {
+        const h = Number(match24[1]);
+        const m = Number(match24[2]);
+        if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+          return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+      }
+
+      const match12 = trimmed.match(/^(上午|下午|AM|PM)\s*(\d{1,2}):(\d{2})$/i);
+      if (match12) {
+        const period = match12[1].toUpperCase();
+        let h = Number(match12[2]) % 12;
+        if (period === '下午' || period === 'PM') h += 12;
+        return `${String(h).padStart(2, '0')}:${match12[3]}`;
+      }
+
+      return trimmed;
+    }
+
+    function getTimeRange(item) {
+      const start = format24Hour(item.startTime ?? item.time);
+      const end = format24Hour(item.endTime);
+      if (start && end) return `${start} - ${end}`;
+      if (start) return start;
+      if (end) return end;
+      return '--:--';
+    }
+
+    function computeBalances() {
+      const bal = Object.fromEntries(state.members.map(m => [m, 0]));
+      for (const exp of state.expenses) {
+        const participants = (exp.participants || []).filter(p => p in bal);
+        if (!participants.length || !(exp.payer in bal)) continue;
+        const share = exp.amount / participants.length;
+        bal[exp.payer] += exp.amount;
+        for (const p of participants) {
+          bal[p] -= share;
+        }
+      }
+      return bal;
+    }
+
+    function computeSettlements(bal) {
+      const debtors = [];
+      const creditors = [];
+      for (const [person, amount] of Object.entries(bal)) {
+        const rounded = Math.round(amount * 100) / 100;
+        if (rounded < -0.01) debtors.push({ person, amount: -rounded });
+        else if (rounded > 0.01) creditors.push({ person, amount: rounded });
+      }
+      debtors.sort((a, b) => b.amount - a.amount);
+      creditors.sort((a, b) => b.amount - a.amount);
+
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].amount, creditors[j].amount);
+        transfers.push({
+          from: debtors[i].person,
+          to: creditors[j].person,
+          amount: Math.round(pay * 100) / 100
+        });
+        debtors[i].amount -= pay;
+        creditors[j].amount -= pay;
+        if (debtors[i].amount < 0.01) i++;
+        if (creditors[j].amount < 0.01) j++;
+      }
+      return transfers;
+    }
+
+    function renderTabs() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === activeTab);
+      });
+      document.getElementById('tab-ledger').classList.toggle('hidden', activeTab !== 'ledger');
+      document.getElementById('tab-itinerary').classList.toggle('hidden', activeTab !== 'itinerary');
+    }
+
+    function renderDrafts() {
+      const linksEl = document.getElementById('draftLinksList');
+      linksEl.innerHTML = draftLinks.map((l, idx) => `
+        <div class="draft-item">
+          <span><strong>${escapeHtml(l.label)}</strong>：${escapeHtml(l.url)}</span>
+          <button type="button" class="danger" onclick="removeDraftLink(${idx})">移除</button>
+        </div>
+      `).join('');
+
+      const attEl = document.getElementById('draftAttachmentsList');
+      const rows = [
+        ...draftImages.map((img, idx) => `
+          <div class="draft-item">
+            <span>圖片：${escapeHtml(img.name)}（${formatBytes(img.size || 0)}）</span>
+            <button type="button" class="danger" onclick="removeDraftImage(${idx})">移除</button>
+          </div>
+        `),
+        ...draftFiles.map((f, idx) => `
+          <div class="draft-item">
+            <span>檔案：${escapeHtml(f.name)}（${formatBytes(f.size || 0)}）</span>
+            <button type="button" class="danger" onclick="removeDraftFile(${idx})">移除</button>
+          </div>
+        `)
+      ];
+      attEl.innerHTML = rows.join('');
+    }
+
+    function renderLedger() {
+      const total = state.expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      document.getElementById('totalSpend').textContent = '$' + fmt(total);
+      document.getElementById('expenseCount').textContent = state.expenses.length;
+      document.getElementById('memberCount').textContent = state.members.length;
+
+      const payerSelect = document.getElementById('payer');
+      const prevPayer = payerSelect.value;
+      payerSelect.innerHTML = state.members
+        .map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`)
+        .join('');
+      if (state.members.includes(prevPayer)) payerSelect.value = prevPayer;
+
+      const chips = document.getElementById('splitChips');
+      chips.innerHTML = state.members
+        .map(m => `
+          <label class="chip">
+            <input type="checkbox" name="participant" value="${escapeHtml(m)}" checked />
+            ${escapeHtml(m)}
+          </label>
+        `)
+        .join('');
+
+      const memberList = document.getElementById('memberList');
+      memberList.innerHTML = state.members
+        .map(m => `
+          <span class="chip">
+            ${escapeHtml(m)}
+            ${state.members.length > 1 ? `<button type="button" class="danger" style="padding:1px 6px;" onclick="removeMember('${escapeJs(m)}')">×</button>` : ''}
+          </span>
+        `)
+        .join('');
+
+      const bal = computeBalances();
+      const balancesEl = document.getElementById('balances');
+      balancesEl.innerHTML = state.members
+        .map(m => {
+          const v = Math.round(bal[m] * 100) / 100;
+          const cls = v > 0.01 ? 'pos' : v < -0.01 ? 'neg' : '';
+          const sign = v > 0.01 ? '+' : '';
+          return `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--border);font-size:0.9rem;">
+            <span>${escapeHtml(m)}</span>
+            <span class="${cls}">${sign}$${fmt(v)}</span>
+          </div>`;
+        })
+        .join('');
+
+      const transfers = computeSettlements(bal);
+      const settlementsEl = document.getElementById('settlements');
+      if (!transfers.length) {
+        settlementsEl.innerHTML = '<div class="empty">目前沒有需要轉帳的差額</div>';
+      } else {
+        settlementsEl.innerHTML = transfers
+          .map(t => `<div class="settlement-item"><strong>${escapeHtml(t.from)}</strong> → <strong>${escapeHtml(t.to)}</strong>：$${fmt(t.amount)}</div>`)
+          .join('');
+      }
+
+      const tbody = document.getElementById('expenseTable');
+      if (!state.expenses.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">還沒有消費紀錄，先在上方新增一筆吧。</td></tr>';
+      } else {
+        tbody.innerHTML = state.expenses
+          .slice()
+          .reverse()
+          .map(e => `
+            <tr>
+              <td>${escapeHtml(e.date)}</td>
+              <td><strong>${escapeHtml(e.title)}</strong></td>
+              <td><span class="badge">${escapeHtml(e.payer)}</span></td>
+              <td>${(e.participants || []).map(p => `<span class="badge">${escapeHtml(p)}</span>`).join(' ')}</td>
+              <td>$${fmt(e.amount)}</td>
+              <td><button type="button" class="danger" onclick="deleteExpense('${escapeJs(e.id)}')">刪除</button></td>
+            </tr>
+          `)
+          .join('');
+      }
+    }
+
+    function renderItinerary() {
+      const items = state.itinerary.slice().sort((a, b) => {
+        const aStart = format24Hour(a.startTime ?? a.time) || '99:99';
+        const bStart = format24Hour(b.startTime ?? b.time) || '99:99';
+        const aEnd = format24Hour(a.endTime) || '99:99';
+        const bEnd = format24Hour(b.endTime) || '99:99';
+        const ka = `${a.date || ''} ${aStart} ${aEnd}`;
+        const kb = `${b.date || ''} ${bStart} ${bEnd}`;
+        return ka.localeCompare(kb);
+      });
+
+      const uniqueDates = [...new Set(items.map(i => i.date).filter(Boolean))];
+      document.getElementById('itinTotal').textContent = items.length;
+      document.getElementById('itinDone').textContent = items.filter(i => i.done).length;
+      document.getElementById('itinDays').textContent = uniqueDates.length;
+
+      const filterSelect = document.getElementById('itinFilterDate');
+      const prevFilter = filterSelect.value;
+      filterSelect.innerHTML = '<option value="">全部日期</option>' +
+        uniqueDates.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+      if (uniqueDates.includes(prevFilter)) filterSelect.value = prevFilter;
+
+      const filtered = prevFilter && uniqueDates.includes(prevFilter)
+        ? items.filter(i => i.date === prevFilter)
+        : items;
+
+      const listEl = document.getElementById('itineraryList');
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="empty">還沒有旅遊行程，先在上方新增一筆吧。</div>';
+        return;
+      }
+
+      const grouped = new Map();
+      for (const item of filtered) {
+        const key = item.date || '未指定日期';
+        if (!grouped.has(key)) grouped.set(key, []);
+        grouped.get(key).push(item);
+      }
+
+      listEl.innerHTML = [...grouped.entries()].map(([date, dayItems]) => `
+        <div class="day-group">
+          <div class="day-title">${escapeHtml(date)}（${dayItems.length} 項）</div>
+          ${dayItems.map(item => {
+            const origin = (item.origin || '').trim();
+            const destination = (item.destination || '').trim();
+            const legacyLocation = (item.location || '').trim();
+
+            const originUrl = resolvePlaceUrl(origin || legacyLocation, item.originUrl || item.mapsUrl);
+            const destUrl = resolvePlaceUrl(destination, item.destUrl);
+            const routeUrl = buildRouteUrl(origin, destination);
+
+            const routeText = (origin || destination)
+              ? `${origin || '未填起點'} → ${destination || '未填目的地'}`
+              : (legacyLocation ? `地點／交通：${legacyLocation}` : '');
+
+            const links = [];
+            if (routeUrl) {
+              links.push(`<a class="map-link" href="${escapeHtml(routeUrl)}" target="_blank" rel="noopener noreferrer">路線導航</a>`);
+            }
+            if (originUrl) {
+              links.push(`<a class="map-link" href="${escapeHtml(originUrl)}" target="_blank" rel="noopener noreferrer">${origin ? '起點地圖' : '地圖'}</a>`);
+            }
+            if (destUrl) {
+              links.push(`<a class="map-link" href="${escapeHtml(destUrl)}" target="_blank" rel="noopener noreferrer">目的地地圖</a>`);
+            }
+
+            const noteLinks = (item.links || [])
+              .map(l => {
+                const safe = normalizeHttpUrl(l.url);
+                if (!safe) return '';
+                return `<a class="map-link" href="${escapeHtml(safe)}" target="_blank" rel="noopener noreferrer">🔗 ${escapeHtml(l.label || '連結')}</a>`;
+              })
+              .filter(Boolean);
+
+            const images = item.images || [];
+            const files = item.files || [];
+            const hasAtt = noteLinks.length || images.length || files.length;
+
+            return `
+              <div class="itin-item ${item.done ? 'done' : ''}">
+                <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleItinerary('${escapeJs(item.id)}')" style="width:auto;margin-top:4px;" />
+                <div class="itin-time">${escapeHtml(getTimeRange(item))}</div>
+                <div class="itin-body">
+                  <div class="itin-title"><strong>${escapeHtml(item.title)}</strong></div>
+                  ${routeText ? `<div class="itin-meta">${escapeHtml(routeText)}</div>` : ''}
+                  ${links.length ? `<div class="map-links">${links.join('')}</div>` : ''}
+                  ${item.note ? `<div class="itin-meta">備註：${escapeHtml(item.note)}</div>` : ''}
+                  ${hasAtt ? `
+                    <div class="att-section">
+                      ${noteLinks.length ? `<div class="map-links">${noteLinks.join('')}</div>` : ''}
+                      ${images.length ? `
+                        <div class="att-images">
+                          ${images.map((img, i) => `
+                            <div class="att-thumb-wrap">
+                              <img class="att-thumb" src="${img.dataUrl}" alt="${escapeHtml(img.name || '圖片')}" onclick="openLightbox('${escapeJs(item.id)}', ${i})" />
+                            </div>
+                          `).join('')}
+                        </div>
+                      ` : ''}
+                      ${files.length ? `
+                        <div class="att-files">
+                          ${files.map(f => `
+                            <a class="file-chip" href="${f.dataUrl}" download="${escapeHtml(f.name || '附件')}">
+                              📎 ${escapeHtml(f.name || '附件')}（${formatBytes(f.size || 0)}）
+                            </a>
+                          `).join('')}
+                        </div>
+                      ` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+                <button type="button" class="danger" onclick="deleteItinerary('${escapeJs(item.id)}')">刪除</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `).join('');
+    }
+
+    function render() {
+      renderTabs();
+      renderDrafts();
+      renderLedger();
+      renderItinerary();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&')
+        .replaceAll('<', '<')
+        .replaceAll('>', '>')
+        .replaceAll('"', '"');
+    }
+
+    function escapeJs(str) {
+      return String(str).replaceAll('\\', '\\\\').replaceAll("'", "\\'");
+    }
+
+    function normalizeHttpUrl(raw) {
+      const trimmed = String(raw || '').trim();
+      if (!trimmed) return '';
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+          return parsed.toString();
+        }
+        return null;
+      } catch {
+        return null;
+      }
+    }
+
+    function resolvePlaceUrl(placeName, customUrl) {
+      const safeCustom = normalizeHttpUrl(customUrl);
+      if (safeCustom) return safeCustom;
+      if (placeName) {
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(placeName)}`;
+      }
+      return '';
+    }
+
+    function buildRouteUrl(origin, destination) {
+      if (!origin || !destination) return '';
+      return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}`;
+    }
+
+    function compressImage(file, maxEdge = 1280, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxEdge || height > maxEdge) {
+              if (width > height) {
+                height = Math.round((height * maxEdge) / width);
+                width = maxEdge;
+              } else {
+                width = Math.round((width * maxEdge) / height);
+                height = maxEdge;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const approxBytes = Math.round((dataUrl.length * 3) / 4);
+            resolve({ name: file.name, dataUrl, size: approxBytes });
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve({ name: file.name, dataUrl: reader.result, size: file.size });
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.openLightbox = function(itemId, imgIndex) {
+      const item = state.itinerary.find(i => i.id === itemId);
+      const img = item?.images?.[imgIndex];
+      if (!img) return;
+      document.getElementById('lightboxImg').src = img.dataUrl;
+      document.getElementById('lightboxCaption').textContent = img.name || '附件圖片';
+      document.getElementById('lightbox').classList.remove('hidden');
+    };
+
+    window.closeLightbox = function(event) {
+      if (event && event.target !== event.currentTarget) return;
+      document.getElementById('lightbox').classList.add('hidden');
+    };
+
+    window.removeDraftLink = function(idx) {
+      draftLinks.splice(idx, 1);
+      renderDrafts();
+    };
+
+    window.removeDraftImage = function(idx) {
+      draftImages.splice(idx, 1);
+      renderDrafts();
+    };
+
+    window.removeDraftFile = function(idx) {
+      draftFiles.splice(idx, 1);
+      renderDrafts();
+    };
+
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById('date').value = today;
+    document.getElementById('itinDate').value = today;
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        renderTabs();
+      });
+    });
+
+    document.getElementById('addNoteLinkBtn').addEventListener('click', () => {
+      const labelEl = document.getElementById('noteLinkLabel');
+      const urlEl = document.getElementById('noteLinkUrl');
+      const label = labelEl.value.trim();
+      const safeUrl = normalizeHttpUrl(urlEl.value);
+      if (!safeUrl) {
+        alert('請輸入以 http:// 或 https:// 開頭的有效超連結。');
+        return;
+      }
+      draftLinks.push({ label: label || '參考連結', url: safeUrl });
+      labelEl.value = '';
+      urlEl.value = '';
+      renderDrafts();
+    });
+
+    document.getElementById('noteImageInput').addEventListener('change', async e => {
+      const files = [...(e.target.files || [])];
+      for (const file of files) {
+        try {
+          const compressed = await compressImage(file);
+          draftImages.push(compressed);
+        } catch {
+          alert(`圖片「${file.name}」處理失敗。`);
+        }
+      }
+      e.target.value = '';
+      renderDrafts();
+    });
+
+    document.getElementById('noteFileInput').addEventListener('change', async e => {
+      const files = [...(e.target.files || [])];
+      for (const file of files) {
+        if (file.size > MAX_RAW_FILE_BYTES) {
+          alert(`檔案「${file.name}」超過 800KB，建議先壓縮或改用雲端連結。`);
+          continue;
+        }
+        try {
+          const loaded = await readFileAsDataUrl(file);
+          draftFiles.push(loaded);
+        } catch {
+          alert(`檔案「${file.name}」讀取失敗。`);
+        }
+      }
+      e.target.value = '';
+      renderDrafts();
+    });
+
+    document.getElementById('memberForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('memberName');
+      const name = input.value.trim();
+      if (!name || state.members.includes(name)) return;
+      state.members.push(name);
+      input.value = '';
+      saveState();
+      render();
+    });
+
+    window.removeMember = function(name) {
+      if (state.members.length <= 1) return;
+      state.members = state.members.filter(m => m !== name);
+      saveState();
+      render();
+    };
+
+    document.getElementById('expenseForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('title').value.trim();
+      const amount = Number(document.getElementById('amount').value);
+      const payer = document.getElementById('payer').value;
+      const date = document.getElementById('date').value;
+      const participants = [...document.querySelectorAll('input[name="participant"]:checked')].map(el => el.value);
+
+      if (!title || !(amount > 0) || !participants.length) {
+        alert('請填寫項目、金額，並至少勾選一位分攤對象。');
+        return;
+      }
+
+      state.expenses.push({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        title,
+        amount,
+        payer,
+        date,
+        participants
+      });
+
+      document.getElementById('title').value = '';
+      document.getElementById('amount').value = '';
+      saveState();
+      render();
+    });
+
+    window.deleteExpense = function(id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      saveState();
+      render();
+    };
+
+    document.getElementById('itinForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const date = document.getElementById('itinDate').value;
+      const startTime = format24Hour(document.getElementById('itinStartTime').value);
+      const endTime = format24Hour(document.getElementById('itinEndTime').value);
+      const title = document.getElementById('itinTitle').value.trim();
+      const origin = document.getElementById('itinOrigin').value.trim();
+      const destination = document.getElementById('itinDestination').value.trim();
+      const rawOriginUrl = document.getElementById('itinOriginUrl').value.trim();
+      const rawDestUrl = document.getElementById('itinDestUrl').value.trim();
+      const note = document.getElementById('itinNote').value.trim();
+
+      if (!date || !title) return;
+
+      if (startTime && endTime && endTime < startTime) {
+        alert('結束時間不能早於開始時間（若跨日請改用下一天日期）。');
+        return;
+      }
+
+      const checkedOriginUrl = normalizeHttpUrl(rawOriginUrl);
+      const checkedDestUrl = normalizeHttpUrl(rawDestUrl);
+      if (checkedOriginUrl === null || checkedDestUrl === null) {
+        alert('Google 地圖網址格式不正確，請貼上以 http:// 或 https:// 開頭的完整網址。');
+        return;
+      }
+
+      const prevState = structuredClone(state);
+      state.itinerary.push({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        date,
+        startTime,
+        endTime,
+        title,
+        origin,
+        destination,
+        originUrl: checkedOriginUrl,
+        destUrl: checkedDestUrl,
+        note,
+        links: draftLinks.slice(),
+        images: draftImages.slice(),
+        files: draftFiles.slice(),
+        done: false
+      });
+
+      if (!saveState()) {
+        state = prevState;
+        return;
+      }
+
+      document.getElementById('itinTitle').value = '';
+      document.getElementById('itinEndTime').value = '';
+      document.getElementById('itinOrigin').value = '';
+      document.getElementById('itinDestination').value = '';
+      document.getElementById('itinOriginUrl').value = '';
+      document.getElementById('itinDestUrl').value = '';
+      document.getElementById('itinNote').value = '';
+      draftLinks = [];
+      draftImages = [];
+      draftFiles = [];
+      render();
+    });
+
+    window.toggleItinerary = function(id) {
+      const target = state.itinerary.find(i => i.id === id);
+      if (!target) return;
+      target.done = !target.done;
+      saveState();
+      renderItinerary();
+    };
+
+    window.deleteItinerary = function(id) {
+      state.itinerary = state.itinerary.filter(i => i.id !== id);
+      saveState();
+      render();
+    };
+
+    document.getElementById('itinFilterDate').addEventListener('change', () => {
+      renderItinerary();
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `travel-ledger-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('importInput').addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!Array.isArray(data.members) || !Array.isArray(data.expenses)) throw new Error();
+        state = {
+          members: data.members,
+          expenses: data.expenses,
+          itinerary: Array.isArray(data.itinerary) ? data.itinerary : []
+        };
+        saveState();
+        render();
+        alert('匯入完成');
+      } catch {
+        alert('JSON 格式不正確，無法匯入。');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      if (!confirm('確定要清空所有旅伴、消費與行程紀錄嗎？')) return;
+      state = structuredClone(defaultState);
+      saveState();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
