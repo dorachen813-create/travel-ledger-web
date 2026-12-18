@@ -15,6 +15,10 @@
       --border: #d9e2ec;
       --danger: #b91c1c;
       --tag-bg: #e6fffa;
+      --cat-activity: #2563eb;
+      --cat-stay: #7c3aed;
+      --cat-food: #ea580c;
+      --cat-transport: #0d9488;
     }
 
     * { box-sizing: border-box; }
@@ -106,6 +110,35 @@
       font-size: 1.08rem;
     }
 
+    .form-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .form-header h2 {
+      margin: 0;
+    }
+
+    .editing-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     .row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -163,6 +196,68 @@
       border-color: #fecaca;
       padding: 5px 10px;
       font-size: 0.82rem;
+    }
+
+    .table-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 62px;
+    }
+
+    .receipt-draft {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+    }
+
+    .receipt-draft-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .receipt-thumb {
+      width: 64px;
+      height: 46px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: block;
+    }
+
+    tr.editing-row {
+      background: #fffbeb;
+    }
+
+    .calc-preview {
+      border: 1px solid #99f6e4;
+      background: #f0fdfa;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      color: #134e4a;
+    }
+
+    .calc-preview strong {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .item-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .sub-box {
@@ -277,6 +372,24 @@
       color: var(--text);
     }
 
+    .badge.card-pay {
+      background: #ede9fe;
+      color: #5b21b6;
+      font-weight: 600;
+    }
+
+    .badge.cash-pay {
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 600;
+    }
+
+    .sub-line {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
     .settlement-item {
       padding: 10px 12px;
       border-radius: 8px;
@@ -300,15 +413,44 @@
       margin-bottom: 8px;
     }
 
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .filter-btn {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
     .itin-item {
       display: flex;
       gap: 10px;
       align-items: flex-start;
       padding: 12px;
       border: 1px solid var(--border);
+      border-left: 4px solid var(--cat-color, var(--primary));
       border-radius: 10px;
       margin-bottom: 8px;
       background: #fff;
+    }
+
+    .itin-item.editing {
+      outline: 2px solid #f59e0b;
+      background: #fffbeb;
     }
 
     .itin-item.done {
@@ -332,6 +474,23 @@
     .itin-body {
       flex: 1;
       min-width: 0;
+    }
+
+    .itin-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cat-badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--cat-color, var(--cat-activity));
     }
 
     .itin-meta {
@@ -485,31 +644,66 @@
     <div id="tab-ledger">
       <section class="stats">
         <div class="stat">
-          <div class="stat-label">總支出</div>
+          <div class="stat-label">總支出（含手續費）</div>
           <div class="stat-value" id="totalSpend">$0</div>
         </div>
         <div class="stat">
-          <div class="stat-label">筆數</div>
-          <div class="stat-value" id="expenseCount">0</div>
+          <div class="stat-label">信用卡手續費合計</div>
+          <div class="stat-value" id="totalFee">$0</div>
         </div>
         <div class="stat">
-          <div class="stat-label">同行人數</div>
-          <div class="stat-value" id="memberCount">0</div>
+          <div class="stat-label">筆數 / 同行人數</div>
+          <div class="stat-value" id="expenseMeta">0 / 0</div>
         </div>
       </section>
 
       <div class="grid grid-2">
-        <section class="card">
-          <h2>新增消費</h2>
+        <section class="card" id="expenseFormCard">
+          <div class="form-header">
+            <h2 id="expenseFormTitle">新增消費</h2>
+            <span class="editing-pill hidden" id="expenseEditingBadge">編輯模式</span>
+          </div>
           <form id="expenseForm">
             <div class="row">
               <div>
                 <label for="title">項目名稱</label>
-                <input id="title" required placeholder="例如：拉麵、高鐵票" />
+                <input id="title" required placeholder="例如：拉麵、高鐵票、飯店" />
               </div>
               <div>
-                <label for="amount">金額</label>
+                <label for="amount">原幣金額</label>
                 <input id="amount" type="number" min="0.01" step="0.01" required placeholder="0" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="currency">幣別</label>
+                <select id="currency">
+                  <option value="TWD">TWD（台幣）</option>
+                  <option value="JPY">JPY（日圓）</option>
+                  <option value="USD">USD（美元）</option>
+                  <option value="EUR">EUR（歐元）</option>
+                  <option value="KRW">KRW（韓元）</option>
+                  <option value="HKD">HKD（港幣）</option>
+                </select>
+              </div>
+              <div>
+                <label for="exchangeRate">匯率（1 單位原幣 → 基準幣）</label>
+                <input id="exchangeRate" type="number" min="0.000001" step="0.0001" value="1" required />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="paymentMethod">支付方式</label>
+                <select id="paymentMethod">
+                  <option value="cash">現金</option>
+                  <option value="card">信用卡</option>
+                </select>
+              </div>
+              <div id="cardFeeRateWrap" class="hidden">
+                <label for="cardFeeRate">信用卡手續費率（%）</label>
+                <input id="cardFeeRate" type="number" min="0" max="20" step="0.05" value="1.5" />
               </div>
             </div>
 
@@ -524,17 +718,60 @@
               </div>
             </div>
 
+            <div class="row">
+              <div>
+                <label for="receiptInput">收據圖片（可選，自動壓縮）</label>
+                <input id="receiptInput" type="file" accept="image/*" />
+              </div>
+            </div>
+
+            <div class="receipt-draft hidden" id="receiptDraftBox">
+              <div class="receipt-draft-left">
+                <img class="receipt-thumb" id="receiptDraftThumb" alt="收據預覽" onclick="openDraftReceiptLightbox()" />
+                <div>
+                  <div id="receiptDraftName"><strong>收據</strong></div>
+                  <div class="sub-line" id="receiptDraftSize">0 B</div>
+                </div>
+              </div>
+              <button type="button" class="danger" id="removeReceiptBtn">移除收據</button>
+            </div>
+
+            <div class="calc-preview" id="expenseCalcPreview">
+              換算後小計：<strong>$0</strong>（手續費：<strong>$0</strong>，分攤總額：<strong>$0</strong>）
+            </div>
+
             <div style="margin-bottom: 10px;">
               <label>分攤對象（勾選參與這筆消費的人）</label>
               <div class="chips" id="splitChips"></div>
             </div>
 
-            <button type="submit">加入消費</button>
+            <div class="form-actions">
+              <button type="submit" id="expenseSubmitBtn">加入消費</button>
+              <button type="button" class="secondary hidden" id="cancelExpenseEditBtn">取消編輯</button>
+            </div>
           </form>
         </section>
 
         <section class="card">
-          <h2>旅伴名單</h2>
+          <h2>基準幣別與旅伴名單</h2>
+          <div class="row" style="margin-bottom: 12px;">
+            <div>
+              <label for="baseCurrency">結算基準幣別</label>
+              <select id="baseCurrency">
+                <option value="TWD">TWD（台幣）</option>
+                <option value="JPY">JPY（日圓）</option>
+                <option value="USD">USD（美元）</option>
+                <option value="EUR">EUR（歐元）</option>
+                <option value="KRW">KRW（韓元）</option>
+                <option value="HKD">HKD（港幣）</option>
+              </select>
+            </div>
+            <div>
+              <label for="defaultCardFeeRate">預設刷卡手續費（%）</label>
+              <input id="defaultCardFeeRate" type="number" min="0" max="20" step="0.05" value="1.5" />
+            </div>
+          </div>
+
           <form id="memberForm" class="row" style="grid-template-columns: 1fr auto; margin-bottom: 10px;">
             <input id="memberName" placeholder="輸入旅伴姓名，例如：小明" />
             <button type="submit">新增</button>
@@ -558,8 +795,10 @@
                 <th>日期</th>
                 <th>項目</th>
                 <th>付款人</th>
+                <th>支付／手續費</th>
                 <th>分攤對象</th>
-                <th>金額</th>
+                <th>原幣／換算總額</th>
+                <th>收據</th>
                 <th></th>
               </tr>
             </thead>
@@ -569,11 +808,11 @@
       </section>
     </div>
 
-    <!-- 分頁 2：旅遊行程 -->
+    <!-- 分頁 2：旅遊行程（行程、住宿、吃飯、交通皆在同一張行程表） -->
     <div id="tab-itinerary" class="hidden">
       <section class="stats">
         <div class="stat">
-          <div class="stat-label">行程總數</div>
+          <div class="stat-label">項目總數</div>
           <div class="stat-value" id="itinTotal">0</div>
         </div>
         <div class="stat">
@@ -587,14 +826,29 @@
       </section>
 
       <div class="grid grid-2">
-        <section class="card">
-          <h2>新增行程</h2>
+        <section class="card" id="itinFormCard">
+          <div class="form-header">
+            <h2 id="itinFormTitle">加入行程／住宿／吃飯</h2>
+            <span class="editing-pill hidden" id="editingBadge">編輯模式</span>
+          </div>
           <form id="itinForm">
             <div class="row">
               <div>
                 <label for="itinDate">日期</label>
                 <input id="itinDate" type="date" required />
               </div>
+              <div>
+                <label for="itinCategory">項目類型</label>
+                <select id="itinCategory">
+                  <option value="activity">行程／景點</option>
+                  <option value="stay">住宿</option>
+                  <option value="food">吃飯</option>
+                  <option value="transport">交通</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
               <div>
                 <label for="itinStartTime">開始時間（24 小時制）</label>
                 <input id="itinStartTime" type="time" lang="en-GB" step="60" value="09:00" />
@@ -607,25 +861,32 @@
 
             <div class="row">
               <div>
-                <label for="itinTitle">行程名稱</label>
-                <input id="itinTitle" required placeholder="例如：搭乘電車前往京都" />
+                <label for="itinTitle">名稱</label>
+                <input id="itinTitle" required placeholder="例如：清水寺、京都格蘭飯店、壽司晚餐" />
+              </div>
+            </div>
+
+            <div class="row" id="stayNoteRow" hidden>
+              <div>
+                <label for="itinStayNote">入住／退房備註（住宿專用）</label>
+                <input id="itinStayNote" placeholder="例如：15:00 入住 / 隔日 11:00 退房、訂房代號" />
               </div>
             </div>
 
             <div class="row">
               <div>
-                <label for="itinOrigin">起點（可留空）</label>
-                <input id="itinOrigin" placeholder="例如：大阪站" />
+                <label for="itinOrigin">起點／地點（可留空）</label>
+                <input id="itinOrigin" placeholder="例如：大阪站 或 餐廳名稱" />
               </div>
               <div>
-                <label for="itinDestination">目的地（可留空）</label>
-                <input id="itinDestination" placeholder="例如：京都站" />
+                <label for="itinDestination">目的地／地址（可留空）</label>
+                <input id="itinDestination" placeholder="例如：京都站 或 飯店地址" />
               </div>
             </div>
 
             <div class="row">
               <div>
-                <label for="itinOriginUrl">起點 Google 地圖網址（可留空）</label>
+                <label for="itinOriginUrl">起點／地點 Google 地圖網址（可留空）</label>
                 <input id="itinOriginUrl" type="url" placeholder="https://maps.app.goo.gl/..." />
               </div>
               <div>
@@ -635,16 +896,16 @@
             </div>
 
             <div style="margin-bottom: 10px;">
-              <label for="itinNote">備註（車次、月台、訂位代號等）</label>
-              <textarea id="itinNote" placeholder="例如：JR 新快速 3 號月台，注意末班車時間"></textarea>
+              <label for="itinNote">備註（訂位代號、菜單、車次、月台等）</label>
+              <textarea id="itinNote" placeholder="例如：已訂 2 位、必點炸豬排、JR 新快速 3 號月台"></textarea>
             </div>
 
             <div class="sub-box">
-              <div class="sub-box-title">備註超連結（時刻表、官網、訂位頁）</div>
+              <div class="sub-box-title">備註超連結（訂房頁、餐廳菜單、時刻表）</div>
               <div class="row" style="margin-bottom: 6px;">
                 <div>
                   <label for="noteLinkLabel">連結名稱</label>
-                  <input id="noteLinkLabel" placeholder="例如：JR 時刻表" />
+                  <input id="noteLinkLabel" placeholder="例如：訂房確認頁" />
                 </div>
                 <div>
                   <label for="noteLinkUrl">網址</label>
@@ -659,18 +920,21 @@
               <div class="sub-box-title">圖片與檔案附件（自動壓縮圖片，建議控制大小）</div>
               <div class="row" style="margin-bottom: 6px;">
                 <div>
-                  <label for="noteImageInput">路線圖／月台截圖（可多選）</label>
+                  <label for="noteImageInput">路線圖／菜單／飯店截圖（可多選）</label>
                   <input id="noteImageInput" type="file" accept="image/*" multiple />
                 </div>
                 <div>
-                  <label for="noteFileInput">PDF／票券檔案（可多選）</label>
+                  <label for="noteFileInput">PDF／憑證檔案（可多選）</label>
                   <input id="noteFileInput" type="file" multiple />
                 </div>
               </div>
               <div class="draft-list" id="draftAttachmentsList"></div>
             </div>
 
-            <button type="submit">加入行程</button>
+            <div class="form-actions">
+              <button type="submit" id="itinSubmitBtn">加入同一份行程表</button>
+              <button type="button" class="secondary hidden" id="cancelEditBtn">取消編輯</button>
+            </div>
           </form>
         </section>
 
@@ -681,13 +945,20 @@
             <option value="">全部日期</option>
           </select>
           <p class="subtitle" style="margin: 0;">
-            時間支援 24 小時制區間；備註可附帶多個超連結、截圖與檔案。因資料存在本機 <code>localStorage</code>，建議放太多照片前先留意容量。
+            行程、住宿、吃飯與交通都會放進下方同一份行程表，依日期與時間排序；點卡片右側「編輯」即可直接修改，不用刪掉重設。
           </p>
         </section>
       </div>
 
       <section class="card" style="margin-top: 16px;">
-        <h2>行程表</h2>
+        <h2>完整行程表（含住宿、吃飯）</h2>
+        <div class="filter-bar" id="itinCategoryFilterBar" role="tablist" aria-label="行程類型篩選">
+          <button type="button" class="filter-btn active" data-category="all">全部 (0)</button>
+          <button type="button" class="filter-btn" data-category="activity">行程／景點 (0)</button>
+          <button type="button" class="filter-btn" data-category="stay">住宿 (0)</button>
+          <button type="button" class="filter-btn" data-category="food">吃飯 (0)</button>
+          <button type="button" class="filter-btn" data-category="transport">交通 (0)</button>
+        </div>
         <div id="itineraryList"></div>
       </section>
     </div>
@@ -704,9 +975,27 @@
 
   <script>
     const STORAGE_KEY = 'travel_ledger_v1';
-    const MAX_RAW_FILE_BYTES = 800 * 1024; // 一般檔案上限 800KB
+    const MAX_RAW_FILE_BYTES = 800 * 1024;
+
+    const CURRENCY_DEFAULT_RATES = {
+      TWD: 1,
+      JPY: 0.21,
+      USD: 32.5,
+      EUR: 35.2,
+      KRW: 0.024,
+      HKD: 4.18
+    };
+
+    const CATEGORY_META = {
+      activity:  { label: '行程／景點', color: '#2563eb', titlePlaceholder: '例如：清水寺、伏見稻荷大社' },
+      stay:      { label: '住宿',       color: '#7c3aed', titlePlaceholder: '例如：京都格蘭飯店、民宿入住' },
+      food:      { label: '吃飯',       color: '#ea580c', titlePlaceholder: '例如：壽司晚餐、咖啡廳早餐' },
+      transport: { label: '交通',       color: '#0d9488', titlePlaceholder: '例如：搭乘新幹線、機場接送' }
+    };
 
     const defaultState = {
+      baseCurrency: 'TWD',
+      defaultCardFeeRate: 1.5,
       members: ['我', '旅伴 A'],
       expenses: [],
       itinerary: []
@@ -714,19 +1003,93 @@
 
     let state = loadState();
     let activeTab = 'ledger';
+    let activeCategoryFilter = 'all';
+    let editingItineraryId = null;
+    let editingExpenseId = null;
+    let draftReceipt = null;
     let draftLinks = [];
     let draftImages = [];
     let draftFiles = [];
+
+    function normalizeCategory(value) {
+      return Object.prototype.hasOwnProperty.call(CATEGORY_META, value)
+        ? value
+        : 'activity';
+    }
+
+    function normalizeItineraryItem(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      return {
+        ...raw,
+        category: normalizeCategory(raw.category),
+        stayNote: raw.stayNote ? String(raw.stayNote) : ''
+      };
+    }
+
+    function normalizeExpenseItem(raw, fallbackBaseCurrency, fallbackFeeRate) {
+      if (!raw || typeof raw !== 'object') return null;
+      const currency = CURRENCY_DEFAULT_RATES[raw.currency] ? raw.currency : fallbackBaseCurrency;
+      const rate = Number(raw.exchangeRate) > 0 ? Number(raw.exchangeRate) : 1;
+      const paymentMethod = raw.paymentMethod === 'card' ? 'card' : 'cash';
+      const feeRate = paymentMethod === 'card'
+        ? Math.max(0, Number(raw.cardFeeRate ?? fallbackFeeRate ?? 0))
+        : 0;
+      const amount = Number(raw.amount || 0);
+      const calc = calcExpenseTotals(amount, rate, paymentMethod, feeRate);
+      const receiptImage = raw.receiptImage && typeof raw.receiptImage === 'object' && raw.receiptImage.dataUrl
+        ? {
+            name: String(raw.receiptImage.name || '收據'),
+            dataUrl: String(raw.receiptImage.dataUrl),
+            size: Number(raw.receiptImage.size || 0)
+          }
+        : null;
+
+      return {
+        id: raw.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
+        title: String(raw.title || ''),
+        amount,
+        currency,
+        exchangeRate: rate,
+        paymentMethod,
+        cardFeeRate: feeRate,
+        convertedAmount: Number.isFinite(Number(raw.convertedAmount)) ? Number(raw.convertedAmount) : calc.convertedAmount,
+        feeAmount: Number.isFinite(Number(raw.feeAmount)) ? Number(raw.feeAmount) : calc.feeAmount,
+        totalBaseAmount: Number.isFinite(Number(raw.totalBaseAmount)) ? Number(raw.totalBaseAmount) : calc.totalBaseAmount,
+        payer: String(raw.payer || ''),
+        date: String(raw.date || ''),
+        participants: Array.isArray(raw.participants) ? raw.participants : [],
+        receiptImage
+      };
+    }
+
+    function calcExpenseTotals(amount, rate, paymentMethod, feeRate) {
+      const safeAmount = Math.max(0, Number(amount) || 0);
+      const safeRate = Math.max(0, Number(rate) || 1);
+      const safeFeeRate = paymentMethod === 'card' ? Math.max(0, Number(feeRate) || 0) : 0;
+
+      const convertedAmount = Math.round(safeAmount * safeRate * 100) / 100;
+      const feeAmount = Math.round(convertedAmount * (safeFeeRate / 100) * 100) / 100;
+      const totalBaseAmount = Math.round((convertedAmount + feeAmount) * 100) / 100;
+      return { convertedAmount, feeAmount, totalBaseAmount };
+    }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(defaultState);
         const parsed = JSON.parse(raw);
+        const baseCurrency = CURRENCY_DEFAULT_RATES[parsed.baseCurrency] ? parsed.baseCurrency : 'TWD';
+        const defaultCardFeeRate = Math.max(0, Number(parsed.defaultCardFeeRate ?? 1.5));
         return {
+          baseCurrency,
+          defaultCardFeeRate,
           members: Array.isArray(parsed.members) && parsed.members.length ? parsed.members : ['我'],
-          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
-          itinerary: Array.isArray(parsed.itinerary) ? parsed.itinerary : []
+          expenses: Array.isArray(parsed.expenses)
+            ? parsed.expenses.map(e => normalizeExpenseItem(e, baseCurrency, defaultCardFeeRate)).filter(Boolean)
+            : [],
+          itinerary: Array.isArray(parsed.itinerary)
+            ? parsed.itinerary.map(normalizeItineraryItem).filter(Boolean)
+            : []
         };
       } catch {
         return structuredClone(defaultState);
@@ -738,7 +1101,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         return true;
       } catch {
-        alert('儲存失敗：瀏覽器 localStorage 容量已滿。請刪除部分圖片或檔案，或改用匯出 JSON 備份。');
+        alert('儲存失敗：瀏覽器 localStorage 容量已滿。請刪除部分收據、圖片或檔案，或改用匯出 JSON 備份。');
         return false;
       }
     }
@@ -795,13 +1158,127 @@
       return '--:--';
     }
 
+    function syncCategoryUI() {
+      const categorySelect = document.getElementById('itinCategory');
+      const stayNoteRow = document.getElementById('stayNoteRow');
+      const titleInput = document.getElementById('itinTitle');
+      if (!categorySelect || !stayNoteRow || !titleInput) return;
+
+      const catKey = normalizeCategory(categorySelect.value);
+      stayNoteRow.hidden = catKey !== 'stay';
+      titleInput.placeholder = CATEGORY_META[catKey].titlePlaceholder;
+    }
+
+    function syncPaymentFeeUI() {
+      const method = document.getElementById('paymentMethod').value;
+      const feeWrap = document.getElementById('cardFeeRateWrap');
+      const feeInput = document.getElementById('cardFeeRate');
+      const isCard = method === 'card';
+      feeWrap.classList.toggle('hidden', !isCard);
+      if (isCard && (feeInput.value === '' || Number(feeInput.value) === 0)) {
+        feeInput.value = String(state.defaultCardFeeRate ?? 1.5);
+      }
+      updateExpensePreview();
+    }
+
+    function updateExpensePreview() {
+      const amount = Number(document.getElementById('amount').value || 0);
+      const rate = Number(document.getElementById('exchangeRate').value || 1);
+      const method = document.getElementById('paymentMethod').value;
+      const feeRate = Number(document.getElementById('cardFeeRate').value || 0);
+      const calc = calcExpenseTotals(amount, rate, method, feeRate);
+      const base = state.baseCurrency || 'TWD';
+
+      document.getElementById('expenseCalcPreview').innerHTML =
+        `換算後小計：<strong>${base} $${fmt(calc.convertedAmount)}</strong>` +
+        `（手續費：<strong>${base} $${fmt(calc.feeAmount)}</strong>，` +
+        `分攤總額：<strong>${base} $${fmt(calc.totalBaseAmount)}</strong>）`;
+    }
+
+    function renderReceiptDraft() {
+      const box = document.getElementById('receiptDraftBox');
+      if (!draftReceipt || !draftReceipt.dataUrl) {
+        box.classList.add('hidden');
+        document.getElementById('receiptDraftThumb').src = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      document.getElementById('receiptDraftThumb').src = draftReceipt.dataUrl;
+      document.getElementById('receiptDraftName').innerHTML = `<strong>${escapeHtml(draftReceipt.name || '收據')}</strong>`;
+      document.getElementById('receiptDraftSize').textContent = `${formatBytes(draftReceipt.size || 0)}（點圖可放大）`;
+    }
+
+    function syncExpenseFormEditMode() {
+      const isEditing = Boolean(editingExpenseId);
+      document.getElementById('expenseFormTitle').textContent = isEditing ? '編輯消費' : '新增消費';
+      document.getElementById('expenseEditingBadge').classList.toggle('hidden', !isEditing);
+      document.getElementById('expenseSubmitBtn').textContent = isEditing ? '儲存修改' : '加入消費';
+      document.getElementById('cancelExpenseEditBtn').classList.toggle('hidden', !isEditing);
+    }
+
+    function resetExpenseForm(selectedParticipants = null) {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const base = state.baseCurrency || 'TWD';
+      editingExpenseId = null;
+      draftReceipt = null;
+      document.getElementById('title').value = '';
+      document.getElementById('amount').value = '';
+      document.getElementById('currency').value = base;
+      document.getElementById('exchangeRate').value = '1';
+      document.getElementById('paymentMethod').value = 'cash';
+      document.getElementById('cardFeeRate').value = String(state.defaultCardFeeRate ?? 1.5);
+      document.getElementById('date').value = todayStr;
+      document.getElementById('receiptInput').value = '';
+      syncPaymentFeeUI();
+      syncExpenseFormEditMode();
+      renderReceiptDraft();
+      renderSplitChips(selectedParticipants);
+    }
+
+    function syncFormEditMode() {
+      const isEditing = Boolean(editingItineraryId);
+      document.getElementById('itinFormTitle').textContent = isEditing
+        ? '編輯行程／住宿／吃飯'
+        : '加入行程／住宿／吃飯';
+      document.getElementById('editingBadge').classList.toggle('hidden', !isEditing);
+      document.getElementById('itinSubmitBtn').textContent = isEditing
+        ? '儲存修改'
+        : '加入同一份行程表';
+      document.getElementById('cancelEditBtn').classList.toggle('hidden', !isEditing);
+    }
+
+    function resetItineraryForm() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      editingItineraryId = null;
+      document.getElementById('itinDate').value = todayStr;
+      document.getElementById('itinCategory').value = 'activity';
+      document.getElementById('itinStartTime').value = '09:00';
+      document.getElementById('itinEndTime').value = '';
+      document.getElementById('itinTitle').value = '';
+      document.getElementById('itinStayNote').value = '';
+      document.getElementById('itinOrigin').value = '';
+      document.getElementById('itinDestination').value = '';
+      document.getElementById('itinOriginUrl').value = '';
+      document.getElementById('itinDestUrl').value = '';
+      document.getElementById('itinNote').value = '';
+      document.getElementById('noteLinkLabel').value = '';
+      document.getElementById('noteLinkUrl').value = '';
+      draftLinks = [];
+      draftImages = [];
+      draftFiles = [];
+      syncCategoryUI();
+      syncFormEditMode();
+      renderDrafts();
+    }
+
     function computeBalances() {
       const bal = Object.fromEntries(state.members.map(m => [m, 0]));
       for (const exp of state.expenses) {
         const participants = (exp.participants || []).filter(p => p in bal);
         if (!participants.length || !(exp.payer in bal)) continue;
-        const share = exp.amount / participants.length;
-        bal[exp.payer] += exp.amount;
+        const total = Number(exp.totalBaseAmount ?? exp.amount ?? 0);
+        const share = total / participants.length;
+        bal[exp.payer] += total;
         for (const p of participants) {
           bal[p] -= share;
         }
@@ -872,11 +1349,34 @@
       attEl.innerHTML = rows.join('');
     }
 
+    function renderSplitChips(selectedParticipants = null) {
+      const selectedSet = Array.isArray(selectedParticipants)
+        ? new Set(selectedParticipants)
+        : null;
+      const chips = document.getElementById('splitChips');
+      chips.innerHTML = state.members
+        .map(m => {
+          const checked = selectedSet ? selectedSet.has(m) : true;
+          return `
+            <label class="chip">
+              <input type="checkbox" name="participant" value="${escapeHtml(m)}" ${checked ? 'checked' : ''} />
+              ${escapeHtml(m)}
+            </label>
+          `;
+        })
+        .join('');
+    }
+
     function renderLedger() {
-      const total = state.expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
-      document.getElementById('totalSpend').textContent = '$' + fmt(total);
-      document.getElementById('expenseCount').textContent = state.expenses.length;
-      document.getElementById('memberCount').textContent = state.members.length;
+      const base = state.baseCurrency || 'TWD';
+      document.getElementById('baseCurrency').value = base;
+      document.getElementById('defaultCardFeeRate').value = String(state.defaultCardFeeRate ?? 1.5);
+
+      const totalSpend = state.expenses.reduce((sum, e) => sum + Number(e.totalBaseAmount ?? e.amount ?? 0), 0);
+      const totalFee = state.expenses.reduce((sum, e) => sum + Number(e.feeAmount ?? 0), 0);
+      document.getElementById('totalSpend').textContent = `${base} $${fmt(totalSpend)}`;
+      document.getElementById('totalFee').textContent = `${base} $${fmt(totalFee)}`;
+      document.getElementById('expenseMeta').textContent = `${state.expenses.length} / ${state.members.length}`;
 
       const payerSelect = document.getElementById('payer');
       const prevPayer = payerSelect.value;
@@ -885,15 +1385,10 @@
         .join('');
       if (state.members.includes(prevPayer)) payerSelect.value = prevPayer;
 
-      const chips = document.getElementById('splitChips');
-      chips.innerHTML = state.members
-        .map(m => `
-          <label class="chip">
-            <input type="checkbox" name="participant" value="${escapeHtml(m)}" checked />
-            ${escapeHtml(m)}
-          </label>
-        `)
-        .join('');
+      const currentChecked = editingExpenseId
+        ? (state.expenses.find(e => e.id === editingExpenseId)?.participants || null)
+        : [...document.querySelectorAll('input[name="participant"]:checked')].map(el => el.value);
+      renderSplitChips(currentChecked);
 
       const memberList = document.getElementById('memberList');
       memberList.innerHTML = state.members
@@ -914,7 +1409,7 @@
           const sign = v > 0.01 ? '+' : '';
           return `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--border);font-size:0.9rem;">
             <span>${escapeHtml(m)}</span>
-            <span class="${cls}">${sign}$${fmt(v)}</span>
+            <span class="${cls}">${sign}${base} $${fmt(v)}</span>
           </div>`;
         })
         .join('');
@@ -925,41 +1420,88 @@
         settlementsEl.innerHTML = '<div class="empty">目前沒有需要轉帳的差額</div>';
       } else {
         settlementsEl.innerHTML = transfers
-          .map(t => `<div class="settlement-item"><strong>${escapeHtml(t.from)}</strong> → <strong>${escapeHtml(t.to)}</strong>：$${fmt(t.amount)}</div>`)
+          .map(t => `<div class="settlement-item"><strong>${escapeHtml(t.from)}</strong> → <strong>${escapeHtml(t.to)}</strong>：${base} $${fmt(t.amount)}</div>`)
           .join('');
       }
 
       const tbody = document.getElementById('expenseTable');
       if (!state.expenses.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="empty">還沒有消費紀錄，先在上方新增一筆吧。</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="empty">還沒有消費紀錄，先在上方新增一筆吧。</td></tr>';
       } else {
         tbody.innerHTML = state.expenses
           .slice()
           .reverse()
-          .map(e => `
-            <tr>
-              <td>${escapeHtml(e.date)}</td>
-              <td><strong>${escapeHtml(e.title)}</strong></td>
-              <td><span class="badge">${escapeHtml(e.payer)}</span></td>
-              <td>${(e.participants || []).map(p => `<span class="badge">${escapeHtml(p)}</span>`).join(' ')}</td>
-              <td>$${fmt(e.amount)}</td>
-              <td><button type="button" class="danger" onclick="deleteExpense('${escapeJs(e.id)}')">刪除</button></td>
-            </tr>
-          `)
+          .map(e => {
+            const isCard = e.paymentMethod === 'card';
+            const isEditing = e.id === editingExpenseId;
+            const payBadge = isCard
+              ? `<span class="badge card-pay">信用卡 ${fmt(e.cardFeeRate || 0)}%</span>`
+              : `<span class="badge cash-pay">現金</span>`;
+            const feeLine = isCard && Number(e.feeAmount || 0) > 0
+              ? `<div class="sub-line">手續費 ${base} $${fmt(e.feeAmount)}</div>`
+              : '';
+            const cur = e.currency || base;
+            const rateLine = cur !== base
+              ? `<div class="sub-line">原幣 ${cur} $${fmt(e.amount)}（匯率 ${e.exchangeRate}）</div>`
+              : '';
+            const totalBase = Number(e.totalBaseAmount ?? e.amount ?? 0);
+            const receiptCell = e.receiptImage && e.receiptImage.dataUrl
+              ? `<img class="receipt-thumb" src="${e.receiptImage.dataUrl}" alt="${escapeHtml(e.receiptImage.name || '收據')}" onclick="openExpenseReceiptLightbox('${escapeJs(e.id)}')" />`
+              : `<span class="sub-line">無</span>`;
+
+            return `
+              <tr class="${isEditing ? 'editing-row' : ''}">
+                <td>${escapeHtml(e.date)}</td>
+                <td><strong>${escapeHtml(e.title)}</strong></td>
+                <td><span class="badge">${escapeHtml(e.payer)}</span></td>
+                <td>${payBadge}${feeLine}</td>
+                <td>${(e.participants || []).map(p => `<span class="badge">${escapeHtml(p)}</span>`).join(' ')}</td>
+                <td><strong>${base} $${fmt(totalBase)}</strong>${rateLine}</td>
+                <td>${receiptCell}</td>
+                <td>
+                  <div class="table-actions">
+                    <button type="button" class="secondary" style="padding:5px 10px;font-size:0.82rem;" onclick="editExpense('${escapeJs(e.id)}')">編輯</button>
+                    <button type="button" class="danger" onclick="deleteExpense('${escapeJs(e.id)}')">刪除</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
           .join('');
       }
+
+      updateExpensePreview();
+      syncExpenseFormEditMode();
+      renderReceiptDraft();
+    }
+
+    function renderCategoryFilterCounts(items) {
+      const counts = { all: items.length, stay: 0, food: 0, activity: 0, transport: 0 };
+      for (const item of items) {
+        counts[normalizeCategory(item.category)] += 1;
+      }
+
+      document.querySelectorAll('#itinCategoryFilterBar .filter-btn').forEach(btn => {
+        const key = btn.dataset.category;
+        const label = key === 'all' ? '全部' : CATEGORY_META[key].label;
+        btn.textContent = `${label} (${counts[key] ?? 0})`;
+        btn.classList.toggle('active', key === activeCategoryFilter);
+      });
     }
 
     function renderItinerary() {
-      const items = state.itinerary.slice().sort((a, b) => {
-        const aStart = format24Hour(a.startTime ?? a.time) || '99:99';
-        const bStart = format24Hour(b.startTime ?? b.time) || '99:99';
-        const aEnd = format24Hour(a.endTime) || '99:99';
-        const bEnd = format24Hour(b.endTime) || '99:99';
-        const ka = `${a.date || ''} ${aStart} ${aEnd}`;
-        const kb = `${b.date || ''} ${bStart} ${bEnd}`;
-        return ka.localeCompare(kb);
-      });
+      const items = state.itinerary
+        .map(normalizeItineraryItem)
+        .filter(Boolean)
+        .sort((a, b) => {
+          const aStart = format24Hour(a.startTime ?? a.time) || '99:99';
+          const bStart = format24Hour(b.startTime ?? b.time) || '99:99';
+          const aEnd = format24Hour(a.endTime) || '99:99';
+          const bEnd = format24Hour(b.endTime) || '99:99';
+          const ka = `${a.date || ''} ${aStart} ${aEnd}`;
+          const kb = `${b.date || ''} ${bStart} ${bEnd}`;
+          return ka.localeCompare(kb);
+        });
 
       const uniqueDates = [...new Set(items.map(i => i.date).filter(Boolean))];
       document.getElementById('itinTotal').textContent = items.length;
@@ -972,13 +1514,19 @@
         uniqueDates.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
       if (uniqueDates.includes(prevFilter)) filterSelect.value = prevFilter;
 
-      const filtered = prevFilter && uniqueDates.includes(prevFilter)
+      const dateFiltered = prevFilter && uniqueDates.includes(prevFilter)
         ? items.filter(i => i.date === prevFilter)
         : items;
 
+      renderCategoryFilterCounts(dateFiltered);
+
+      const filtered = activeCategoryFilter === 'all'
+        ? dateFiltered
+        : dateFiltered.filter(i => normalizeCategory(i.category) === activeCategoryFilter);
+
       const listEl = document.getElementById('itineraryList');
       if (!filtered.length) {
-        listEl.innerHTML = '<div class="empty">還沒有旅遊行程，先在上方新增一筆吧。</div>';
+        listEl.innerHTML = '<div class="empty">目前這個條件沒有項目。</div>';
         return;
       }
 
@@ -993,6 +1541,10 @@
         <div class="day-group">
           <div class="day-title">${escapeHtml(date)}（${dayItems.length} 項）</div>
           ${dayItems.map(item => {
+            const catKey = normalizeCategory(item.category);
+            const catMeta = CATEGORY_META[catKey];
+            const isEditing = item.id === editingItineraryId;
+
             const origin = (item.origin || '').trim();
             const destination = (item.destination || '').trim();
             const legacyLocation = (item.location || '').trim();
@@ -1029,11 +1581,17 @@
             const hasAtt = noteLinks.length || images.length || files.length;
 
             return `
-              <div class="itin-item ${item.done ? 'done' : ''}">
+              <div class="itin-item ${item.done ? 'done' : ''} ${isEditing ? 'editing' : ''}" style="--cat-color:${catMeta.color}">
                 <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleItinerary('${escapeJs(item.id)}')" style="width:auto;margin-top:4px;" />
                 <div class="itin-time">${escapeHtml(getTimeRange(item))}</div>
                 <div class="itin-body">
-                  <div class="itin-title"><strong>${escapeHtml(item.title)}</strong></div>
+                  <div class="itin-title-row">
+                    <span class="cat-badge" style="--cat-color:${catMeta.color}">${escapeHtml(catMeta.label)}</span>
+                    <strong class="itin-title">${escapeHtml(item.title)}</strong>
+                  </div>
+                  ${catKey === 'stay' && item.stayNote
+                    ? `<div class="itin-meta">入住／退房：${escapeHtml(item.stayNote)}</div>`
+                    : ''}
                   ${routeText ? `<div class="itin-meta">${escapeHtml(routeText)}</div>` : ''}
                   ${links.length ? `<div class="map-links">${links.join('')}</div>` : ''}
                   ${item.note ? `<div class="itin-meta">備註：${escapeHtml(item.note)}</div>` : ''}
@@ -1061,7 +1619,10 @@
                     </div>
                   ` : ''}
                 </div>
-                <button type="button" class="danger" onclick="deleteItinerary('${escapeJs(item.id)}')">刪除</button>
+                <div class="item-actions">
+                  <button type="button" class="secondary" style="padding:5px 10px;font-size:0.82rem;" onclick="editItinerary('${escapeJs(item.id)}')">編輯</button>
+                  <button type="button" class="danger" onclick="deleteItinerary('${escapeJs(item.id)}')">刪除</button>
+                </div>
               </div>
             `;
           }).join('')}
@@ -1074,6 +1635,7 @@
       renderDrafts();
       renderLedger();
       renderItinerary();
+      syncFormEditMode();
     }
 
     function escapeHtml(str) {
@@ -1167,6 +1729,22 @@
       document.getElementById('lightbox').classList.remove('hidden');
     };
 
+    window.openExpenseReceiptLightbox = function(expenseId) {
+      const exp = state.expenses.find(e => e.id === expenseId);
+      const img = exp?.receiptImage;
+      if (!img || !img.dataUrl) return;
+      document.getElementById('lightboxImg').src = img.dataUrl;
+      document.getElementById('lightboxCaption').textContent = `${exp.title || '消費'} - ${img.name || '收據'}`;
+      document.getElementById('lightbox').classList.remove('hidden');
+    };
+
+    window.openDraftReceiptLightbox = function() {
+      if (!draftReceipt || !draftReceipt.dataUrl) return;
+      document.getElementById('lightboxImg').src = draftReceipt.dataUrl;
+      document.getElementById('lightboxCaption').textContent = draftReceipt.name || '收據預覽';
+      document.getElementById('lightbox').classList.remove('hidden');
+    };
+
     window.closeLightbox = function(event) {
       if (event && event.target !== event.currentTarget) return;
       document.getElementById('lightbox').classList.add('hidden');
@@ -1196,6 +1774,98 @@
         activeTab = btn.dataset.tab;
         renderTabs();
       });
+    });
+
+    document.getElementById('currency').addEventListener('change', e => {
+      const cur = e.target.value;
+      const base = state.baseCurrency || 'TWD';
+      if (cur === base) {
+        document.getElementById('exchangeRate').value = '1';
+      } else {
+        const curRate = CURRENCY_DEFAULT_RATES[cur] || 1;
+        const baseRate = CURRENCY_DEFAULT_RATES[base] || 1;
+        const suggested = Math.round((curRate / baseRate) * 10000) / 10000;
+        document.getElementById('exchangeRate').value = String(suggested || 1);
+      }
+      updateExpensePreview();
+    });
+
+    document.getElementById('baseCurrency').addEventListener('change', e => {
+      const nextBase = e.target.value;
+      const prevBase = state.baseCurrency || 'TWD';
+      const factor = (CURRENCY_DEFAULT_RATES[prevBase] || 1) / (CURRENCY_DEFAULT_RATES[nextBase] || 1);
+
+      state.baseCurrency = nextBase;
+      state.expenses = state.expenses.map(exp => {
+        const nextRate = Math.round((Number(exp.exchangeRate || 1) * factor) * 10000) / 10000 || 1;
+        const calc = calcExpenseTotals(exp.amount, nextRate, exp.paymentMethod, exp.cardFeeRate);
+        return {
+          ...exp,
+          exchangeRate: nextRate,
+          convertedAmount: calc.convertedAmount,
+          feeAmount: calc.feeAmount,
+          totalBaseAmount: calc.totalBaseAmount
+        };
+      });
+
+      const cur = document.getElementById('currency').value;
+      document.getElementById('exchangeRate').value = cur === nextBase
+        ? '1'
+        : String(Math.round(((CURRENCY_DEFAULT_RATES[cur] || 1) / (CURRENCY_DEFAULT_RATES[nextBase] || 1)) * 10000) / 10000);
+
+      saveState();
+      renderLedger();
+    });
+
+    document.getElementById('defaultCardFeeRate').addEventListener('change', e => {
+      state.defaultCardFeeRate = Math.max(0, Number(e.target.value || 0));
+      if (document.getElementById('paymentMethod').value === 'card') {
+        document.getElementById('cardFeeRate').value = String(state.defaultCardFeeRate);
+      }
+      saveState();
+      updateExpensePreview();
+    });
+
+    document.getElementById('paymentMethod').addEventListener('change', syncPaymentFeeUI);
+    document.getElementById('amount').addEventListener('input', updateExpensePreview);
+    document.getElementById('exchangeRate').addEventListener('input', updateExpensePreview);
+    document.getElementById('cardFeeRate').addEventListener('input', updateExpensePreview);
+
+    document.getElementById('receiptInput').addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        draftReceipt = await compressImage(file, 1280, 0.78);
+        renderReceiptDraft();
+      } catch {
+        alert(`收據圖片「${file.name}」處理失敗。`);
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('removeReceiptBtn').addEventListener('click', () => {
+      draftReceipt = null;
+      document.getElementById('receiptInput').value = '';
+      renderReceiptDraft();
+    });
+
+    document.getElementById('cancelExpenseEditBtn').addEventListener('click', () => {
+      resetExpenseForm();
+      renderLedger();
+    });
+
+    document.getElementById('itinCategory').addEventListener('change', syncCategoryUI);
+
+    document.getElementById('cancelEditBtn').addEventListener('click', () => {
+      resetItineraryForm();
+      renderItinerary();
+    });
+
+    document.getElementById('itinCategoryFilterBar').addEventListener('click', e => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      activeCategoryFilter = btn.dataset.category;
+      renderItinerary();
     });
 
     document.getElementById('addNoteLinkBtn').addEventListener('click', () => {
@@ -1263,46 +1933,156 @@
       render();
     };
 
+    window.editExpense = function(id) {
+      const target = state.expenses.find(e => e.id === id);
+      if (!target) return;
+      const base = state.baseCurrency || 'TWD';
+      const normalized = normalizeExpenseItem(target, base, state.defaultCardFeeRate);
+
+      editingExpenseId = normalized.id;
+      document.getElementById('title').value = normalized.title || '';
+      document.getElementById('amount').value = String(normalized.amount || '');
+      document.getElementById('currency').value = normalized.currency || base;
+      document.getElementById('exchangeRate').value = String(normalized.exchangeRate || 1);
+      document.getElementById('paymentMethod').value = normalized.paymentMethod || 'cash';
+      document.getElementById('cardFeeRate').value = String(normalized.cardFeeRate ?? state.defaultCardFeeRate ?? 1.5);
+      if (state.members.includes(normalized.payer)) {
+        document.getElementById('payer').value = normalized.payer;
+      }
+      document.getElementById('date').value = normalized.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('receiptInput').value = '';
+      draftReceipt = normalized.receiptImage ? { ...normalized.receiptImage } : null;
+
+      renderSplitChips(normalized.participants || []);
+      syncPaymentFeeUI();
+      syncExpenseFormEditMode();
+      renderReceiptDraft();
+      renderLedger();
+
+      document.getElementById('expenseFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
     document.getElementById('expenseForm').addEventListener('submit', e => {
       e.preventDefault();
       const title = document.getElementById('title').value.trim();
       const amount = Number(document.getElementById('amount').value);
+      const currency = document.getElementById('currency').value;
+      const exchangeRate = Number(document.getElementById('exchangeRate').value);
+      const paymentMethod = document.getElementById('paymentMethod').value === 'card' ? 'card' : 'cash';
+      const cardFeeRate = paymentMethod === 'card'
+        ? Math.max(0, Number(document.getElementById('cardFeeRate').value || 0))
+        : 0;
       const payer = document.getElementById('payer').value;
       const date = document.getElementById('date').value;
       const participants = [...document.querySelectorAll('input[name="participant"]:checked')].map(el => el.value);
 
-      if (!title || !(amount > 0) || !participants.length) {
-        alert('請填寫項目、金額，並至少勾選一位分攤對象。');
+      if (!title || !(amount > 0) || !(exchangeRate > 0) || !participants.length) {
+        alert('請填寫項目、有效金額與匯率，並至少勾選一位分攤對象。');
         return;
       }
 
-      state.expenses.push({
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-        title,
-        amount,
-        payer,
-        date,
-        participants
-      });
+      const calc = calcExpenseTotals(amount, exchangeRate, paymentMethod, cardFeeRate);
+      const prevState = structuredClone(state);
+      const prevEditingId = editingExpenseId;
+      const receiptCopy = draftReceipt ? { ...draftReceipt } : null;
 
-      document.getElementById('title').value = '';
-      document.getElementById('amount').value = '';
-      saveState();
+      if (editingExpenseId) {
+        const idx = state.expenses.findIndex(exp => exp.id === editingExpenseId);
+        if (idx !== -1) {
+          state.expenses[idx] = {
+            ...state.expenses[idx],
+            title,
+            amount,
+            currency,
+            exchangeRate,
+            paymentMethod,
+            cardFeeRate,
+            convertedAmount: calc.convertedAmount,
+            feeAmount: calc.feeAmount,
+            totalBaseAmount: calc.totalBaseAmount,
+            payer,
+            date,
+            participants,
+            receiptImage: receiptCopy
+          };
+        }
+      } else {
+        state.expenses.push({
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+          title,
+          amount,
+          currency,
+          exchangeRate,
+          paymentMethod,
+          cardFeeRate,
+          convertedAmount: calc.convertedAmount,
+          feeAmount: calc.feeAmount,
+          totalBaseAmount: calc.totalBaseAmount,
+          payer,
+          date,
+          participants,
+          receiptImage: receiptCopy
+        });
+      }
+
+      if (!saveState()) {
+        state = prevState;
+        editingExpenseId = prevEditingId;
+        syncExpenseFormEditMode();
+        return;
+      }
+
+      resetExpenseForm(participants);
       render();
     });
 
     window.deleteExpense = function(id) {
       state.expenses = state.expenses.filter(e => e.id !== id);
+      if (editingExpenseId === id) {
+        resetExpenseForm();
+      }
       saveState();
       render();
+    };
+
+    window.editItinerary = function(id) {
+      const target = state.itinerary.find(i => i.id === id);
+      if (!target) return;
+      const normalized = normalizeItineraryItem(target);
+
+      editingItineraryId = normalized.id;
+      document.getElementById('itinDate').value = normalized.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('itinCategory').value = normalized.category;
+      document.getElementById('itinStartTime').value = format24Hour(normalized.startTime ?? normalized.time) || '09:00';
+      document.getElementById('itinEndTime').value = format24Hour(normalized.endTime) || '';
+      document.getElementById('itinTitle').value = normalized.title || '';
+      document.getElementById('itinStayNote').value = normalized.stayNote || '';
+      document.getElementById('itinOrigin').value = normalized.origin || normalized.location || '';
+      document.getElementById('itinDestination').value = normalized.destination || '';
+      document.getElementById('itinOriginUrl').value = normalized.originUrl || normalized.mapsUrl || '';
+      document.getElementById('itinDestUrl').value = normalized.destUrl || '';
+      document.getElementById('itinNote').value = normalized.note || '';
+
+      draftLinks = Array.isArray(normalized.links) ? normalized.links.map(l => ({ ...l })) : [];
+      draftImages = Array.isArray(normalized.images) ? normalized.images.map(img => ({ ...img })) : [];
+      draftFiles = Array.isArray(normalized.files) ? normalized.files.map(f => ({ ...f })) : [];
+
+      syncCategoryUI();
+      syncFormEditMode();
+      renderDrafts();
+      renderItinerary();
+
+      document.getElementById('itinFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
     document.getElementById('itinForm').addEventListener('submit', e => {
       e.preventDefault();
       const date = document.getElementById('itinDate').value;
+      const category = normalizeCategory(document.getElementById('itinCategory').value);
       const startTime = format24Hour(document.getElementById('itinStartTime').value);
       const endTime = format24Hour(document.getElementById('itinEndTime').value);
       const title = document.getElementById('itinTitle').value.trim();
+      const stayNote = document.getElementById('itinStayNote').value.trim();
       const origin = document.getElementById('itinOrigin').value.trim();
       const destination = document.getElementById('itinDestination').value.trim();
       const rawOriginUrl = document.getElementById('itinOriginUrl').value.trim();
@@ -1324,38 +2104,61 @@
       }
 
       const prevState = structuredClone(state);
-      state.itinerary.push({
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-        date,
-        startTime,
-        endTime,
-        title,
-        origin,
-        destination,
-        originUrl: checkedOriginUrl,
-        destUrl: checkedDestUrl,
-        note,
-        links: draftLinks.slice(),
-        images: draftImages.slice(),
-        files: draftFiles.slice(),
-        done: false
-      });
+      const prevEditingId = editingItineraryId;
+
+      if (editingItineraryId) {
+        const idx = state.itinerary.findIndex(i => i.id === editingItineraryId);
+        if (idx !== -1) {
+          const existing = state.itinerary[idx];
+          state.itinerary[idx] = {
+            ...existing,
+            date,
+            category,
+            startTime,
+            endTime,
+            title,
+            stayNote,
+            origin,
+            destination,
+            originUrl: checkedOriginUrl,
+            destUrl: checkedDestUrl,
+            note,
+            links: draftLinks.slice(),
+            images: draftImages.slice(),
+            files: draftFiles.slice()
+          };
+          delete state.itinerary[idx].location;
+          delete state.itinerary[idx].mapsUrl;
+        }
+      } else {
+        state.itinerary.push({
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+          date,
+          category,
+          startTime,
+          endTime,
+          title,
+          stayNote,
+          origin,
+          destination,
+          originUrl: checkedOriginUrl,
+          destUrl: checkedDestUrl,
+          note,
+          links: draftLinks.slice(),
+          images: draftImages.slice(),
+          files: draftFiles.slice(),
+          done: false
+        });
+      }
 
       if (!saveState()) {
         state = prevState;
+        editingItineraryId = prevEditingId;
+        syncFormEditMode();
         return;
       }
 
-      document.getElementById('itinTitle').value = '';
-      document.getElementById('itinEndTime').value = '';
-      document.getElementById('itinOrigin').value = '';
-      document.getElementById('itinDestination').value = '';
-      document.getElementById('itinOriginUrl').value = '';
-      document.getElementById('itinDestUrl').value = '';
-      document.getElementById('itinNote').value = '';
-      draftLinks = [];
-      draftImages = [];
-      draftFiles = [];
+      resetItineraryForm();
       render();
     });
 
@@ -1369,6 +2172,9 @@
 
     window.deleteItinerary = function(id) {
       state.itinerary = state.itinerary.filter(i => i.id !== id);
+      if (editingItineraryId === id) {
+        resetItineraryForm();
+      }
       saveState();
       render();
     };
@@ -1393,11 +2199,19 @@
       try {
         const data = JSON.parse(await file.text());
         if (!Array.isArray(data.members) || !Array.isArray(data.expenses)) throw new Error();
+        const baseCurrency = CURRENCY_DEFAULT_RATES[data.baseCurrency] ? data.baseCurrency : 'TWD';
+        const defaultCardFeeRate = Math.max(0, Number(data.defaultCardFeeRate ?? 1.5));
         state = {
+          baseCurrency,
+          defaultCardFeeRate,
           members: data.members,
-          expenses: data.expenses,
-          itinerary: Array.isArray(data.itinerary) ? data.itinerary : []
+          expenses: data.expenses.map(exp => normalizeExpenseItem(exp, baseCurrency, defaultCardFeeRate)).filter(Boolean),
+          itinerary: Array.isArray(data.itinerary)
+            ? data.itinerary.map(normalizeItineraryItem).filter(Boolean)
+            : []
         };
+        resetExpenseForm();
+        resetItineraryForm();
         saveState();
         render();
         alert('匯入完成');
@@ -1410,10 +2224,14 @@
     document.getElementById('resetAllBtn').addEventListener('click', () => {
       if (!confirm('確定要清空所有旅伴、消費與行程紀錄嗎？')) return;
       state = structuredClone(defaultState);
+      resetExpenseForm();
+      resetItineraryForm();
       saveState();
       render();
     });
 
+    syncCategoryUI();
+    syncPaymentFeeUI();
     render();
   </script>
 </body>
